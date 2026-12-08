@@ -21,7 +21,9 @@ impl SerializationMode {
             "preserve" => Ok(Self::Preserve),
             "compact" => Ok(Self::Compact),
             "pretty" => Ok(Self::Pretty),
-            other => Err(PyValueError::new_err(format!("'{other}' is not a valid SerializationMode"))),
+            other => Err(PyValueError::new_err(format!(
+                "'{other}' is not a valid SerializationMode"
+            ))),
         }
     }
 }
@@ -38,7 +40,9 @@ impl WsvDocument {
     #[new]
     #[pyo3(signature = (lines=None))]
     fn new(lines: Option<Vec<WsvLine>>) -> Self {
-        Self { lines: lines.unwrap_or_default() }
+        Self {
+            lines: lines.unwrap_or_default(),
+        }
     }
 
     #[getter]
@@ -63,7 +67,9 @@ impl WsvDocument {
     /// Returns `Err` (a `WsvParserError`) if `text` is not valid WSV.
     #[classmethod]
     fn parse(_cls: &Bound<'_, PyType>, text: &str) -> PyResult<Self> {
-        Ok(Self { lines: parse_lines(text)? })
+        Ok(Self {
+            lines: parse_lines(text)?,
+        })
     }
 
     /// Serializes the lines to a list of strings using the given mode.
@@ -78,14 +84,22 @@ impl WsvDocument {
         let values: Vec<Vec<String>> = self
             .lines
             .iter()
-            .map(|line| line.values.iter().map(|v| serialize_value(v.as_deref())).collect())
+            .map(|line| {
+                line.values
+                    .iter()
+                    .map(|v| serialize_value(v.as_deref()))
+                    .collect()
+            })
             .collect();
 
         Ok(match mode {
             SerializationMode::Compact => values.iter().map(|row| row.join(" ")).collect(),
             SerializationMode::Pretty => {
-                let comments: Vec<Option<String>> =
-                    self.lines.iter().map(|line| line.comment_ref().map(str::to_string)).collect();
+                let comments: Vec<Option<String>> = self
+                    .lines
+                    .iter()
+                    .map(|line| line.comment_ref().map(str::to_string))
+                    .collect();
                 prettify_values(&values, &comments)
             }
             SerializationMode::Preserve => values
@@ -105,9 +119,13 @@ impl WsvDocument {
     fn load(_cls: &Bound<'_, PyType>, file_path: PathBuf) -> PyResult<Self> {
         let text = load_txt(&file_path)?;
         if text.is_empty() || !text.ends_with('\n') {
-            return Err(PyValueError::new_err("Empty file or no new line at the end"));
+            return Err(PyValueError::new_err(
+                "Empty file or no new line at the end",
+            ));
         }
-        Ok(Self { lines: parse_lines(&text)? })
+        Ok(Self {
+            lines: parse_lines(&text)?,
+        })
     }
 
     /// Serializes the document to a single newline-terminated string.
@@ -140,7 +158,10 @@ impl WsvDocument {
 
 fn load_txt(file_path: &PathBuf) -> PyResult<String> {
     let text = fs::read_to_string(file_path)?;
-    Ok(text.strip_prefix('\u{feff}').map(str::to_string).unwrap_or(text))
+    Ok(text
+        .strip_prefix('\u{feff}')
+        .map(str::to_string)
+        .unwrap_or(text))
 }
 
 #[cfg(test)]
@@ -155,13 +176,18 @@ mod tests {
 
     #[test]
     fn to_string_appends_trailing_newline() {
-        let doc = WsvDocument { lines: parse_lines("a b c\n").unwrap() };
+        let doc = WsvDocument {
+            lines: parse_lines("a b c\n").unwrap(),
+        };
         assert_eq!(doc.to_string("compact").unwrap(), "a b c\n");
     }
 
     #[test]
     fn save_rejects_empty_document() {
         let doc = WsvDocument::new(None);
-        assert!(doc.save(PathBuf::from("/tmp/does-not-matter.wsv"), "preserve").is_err());
+        assert!(
+            doc.save(PathBuf::from("/tmp/does-not-matter.wsv"), "preserve")
+                .is_err()
+        );
     }
 }

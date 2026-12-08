@@ -89,7 +89,12 @@ impl<'a> WsvCharIterator<'a> {
     pub fn get_line_info(&self) -> (usize, usize) {
         let consumed = &self.text[..self.ix];
         let line_ix = consumed.matches(NEW_LINE).count();
-        let line_position = consumed.rsplit(NEW_LINE).next().unwrap_or("").chars().count();
+        let line_position = consumed
+            .rsplit(NEW_LINE)
+            .next()
+            .unwrap_or("")
+            .chars()
+            .count();
         (line_ix, line_position)
     }
 
