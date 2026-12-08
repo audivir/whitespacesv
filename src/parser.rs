@@ -94,7 +94,10 @@ mod tests {
         assert_eq!(parse_value_wrapper(&mut it).unwrap(), None);
 
         let mut it = WsvCharIterator::new("\"test test\"");
-        assert_eq!(parse_value_wrapper(&mut it).unwrap(), Some("test test".to_string()));
+        assert_eq!(
+            parse_value_wrapper(&mut it).unwrap(),
+            Some("test test".to_string())
+        );
     }
 
     #[test]
@@ -119,7 +122,11 @@ mod tests {
         let first = &lines[0];
         assert_eq!(
             first.values,
-            vec![Some("a".to_string()), Some("b".to_string()), Some("c".to_string())]
+            vec![
+                Some("a".to_string()),
+                Some("b".to_string()),
+                Some("c".to_string())
+            ]
         );
         assert_eq!(first.comment_ref(), Some("comment"));
     }

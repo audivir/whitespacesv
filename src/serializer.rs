@@ -44,26 +44,40 @@ fn get_whitespace(whitespaces: &[Option<String>], ix: usize) -> Option<&str> {
 }
 
 /// Interleaves serialized values with the original (or default) whitespace between them.
-pub fn serialize_values_with_whitespace(values: &[String], whitespaces: &[Option<String>]) -> String {
+pub fn serialize_values_with_whitespace(
+    values: &[String],
+    whitespaces: &[Option<String>],
+) -> String {
     if values.is_empty() {
-        return serialize_whitespace(whitespaces.first().and_then(|w| w.as_deref()), false).to_string();
+        return serialize_whitespace(whitespaces.first().and_then(|w| w.as_deref()), false)
+            .to_string();
     }
 
     let mut result = String::new();
     for (ix, value) in values.iter().enumerate() {
-        result.push_str(serialize_whitespace(get_whitespace(whitespaces, ix), ix != 0));
+        result.push_str(serialize_whitespace(
+            get_whitespace(whitespaces, ix),
+            ix != 0,
+        ));
         result.push_str(value);
     }
 
     if whitespaces.len() > values.len() {
-        result.push_str(serialize_whitespace(get_whitespace(whitespaces, values.len()), false));
+        result.push_str(serialize_whitespace(
+            get_whitespace(whitespaces, values.len()),
+            false,
+        ));
     }
 
     result
 }
 
 /// Serializes a line from already-serialized values, whitespace, and an optional comment.
-pub fn serialize_line(values: &[String], whitespaces: Option<&[Option<String>]>, comment: Option<&str>) -> String {
+pub fn serialize_line(
+    values: &[String],
+    whitespaces: Option<&[Option<String>]>,
+    comment: Option<&str>,
+) -> String {
     let mut line = match whitespaces {
         Some(whitespaces) if !whitespaces.is_empty() => {
             serialize_values_with_whitespace(values, whitespaces)
@@ -83,7 +97,14 @@ pub fn serialize_line(values: &[String], whitespaces: Option<&[Option<String>]>,
 pub fn prettify_values(values: &[Vec<String>], comments: &[Option<String>]) -> Vec<String> {
     let num_cols = values.iter().map(Vec::len).max().unwrap_or(0);
     let col_sizes: Vec<usize> = (0..num_cols)
-        .map(|col| values.iter().filter_map(|row| row.get(col)).map(String::len).max().unwrap_or(0))
+        .map(|col| {
+            values
+                .iter()
+                .filter_map(|row| row.get(col))
+                .map(String::len)
+                .max()
+                .unwrap_or(0)
+        })
         .collect();
 
     values
@@ -127,7 +148,10 @@ mod tests {
     fn serialize_line_falls_back_to_space_join_without_whitespace() {
         let values = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         assert_eq!(serialize_line(&values, None, None), "a b c");
-        assert_eq!(serialize_line(&values, Some(&[]), Some("comment")), "a b c#comment");
+        assert_eq!(
+            serialize_line(&values, Some(&[]), Some("comment")),
+            "a b c#comment"
+        );
     }
 
     #[test]
@@ -146,7 +170,10 @@ mod tests {
         let comments = vec![Some("comment".to_string()), Some("comment".to_string())];
         assert_eq!(
             prettify_values(&values, &comments),
-            vec!["ab\tb\tc\t#comment".to_string(), "a \tb\tc\t#comment".to_string()]
+            vec![
+                "ab\tb\tc\t#comment".to_string(),
+                "a \tb\tc\t#comment".to_string()
+            ]
         );
     }
 }

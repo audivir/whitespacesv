@@ -18,7 +18,12 @@ impl WsvParserError {
     #[new]
     fn new(ix: usize, line_ix: usize, line_position: usize, message: String) -> Self {
         let formatted = format!("{message} ({}, {})", line_ix + 1, line_position + 1);
-        Self { ix, line_ix, line_position, formatted }
+        Self {
+            ix,
+            line_ix,
+            line_position,
+            formatted,
+        }
     }
 
     fn __str__(&self) -> &str {

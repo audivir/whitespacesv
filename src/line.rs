@@ -19,7 +19,11 @@ impl WsvLine {
         whitespaces: Option<Vec<Option<String>>>,
         comment: Option<String>,
     ) -> Self {
-        Self { values, whitespaces, comment }
+        Self {
+            values,
+            whitespaces,
+            comment,
+        }
     }
 
     pub fn whitespaces_ref(&self) -> Option<&[Option<String>]> {
@@ -48,7 +52,11 @@ impl WsvLine {
     ) -> PyResult<Self> {
         validate_whitespaces(whitespaces.as_deref())?;
         validate_comment(comment.as_deref())?;
-        Ok(Self { values: values.unwrap_or_default(), whitespaces, comment })
+        Ok(Self {
+            values: values.unwrap_or_default(),
+            whitespaces,
+            comment,
+        })
     }
 
     /// Raw whitespace strings between values, if the line retains them.
@@ -94,7 +102,9 @@ impl WsvLine {
 }
 
 fn validate_whitespaces(whitespaces: Option<&[Option<String>]>) -> PyResult<()> {
-    let Some(whitespaces) = whitespaces else { return Ok(()) };
+    let Some(whitespaces) = whitespaces else {
+        return Ok(());
+    };
     for whitespace in whitespaces.iter().flatten() {
         if whitespace.is_empty() {
             continue;
@@ -109,7 +119,9 @@ fn validate_whitespaces(whitespaces: Option<&[Option<String>]>) -> PyResult<()> 
 }
 
 fn validate_comment(comment: Option<&str>) -> PyResult<()> {
-    let Some(comment) = comment else { return Ok(()) };
+    let Some(comment) = comment else {
+        return Ok(());
+    };
     if comment.is_empty() {
         return Ok(());
     }

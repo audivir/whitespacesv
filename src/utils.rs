@@ -36,7 +36,11 @@ mod tests {
             let Some(ch) = char::from_u32(c) else {
                 continue;
             };
-            assert_eq!(is_ord_whitespace(ch), WHITESPACES.contains(&c), "codepoint {c:#x}");
+            assert_eq!(
+                is_ord_whitespace(ch),
+                WHITESPACES.contains(&c),
+                "codepoint {c:#x}"
+            );
         }
     }
 
