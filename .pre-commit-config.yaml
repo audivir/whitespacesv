@@ -35,8 +35,12 @@ repos:
       - id: check-merge-conflict
       - id: detect-private-key
       # - id: no-commit-to-branch
+      # A Rust inner attribute (`#![cfg(...)]`) opens with `#!`, which these two hooks
+      # read as a shebang. Skip Rust files rather than mark source files executable.
       - id: check-shebang-scripts-are-executable
+        exclude: \.rs$
       - id: check-executables-have-shebangs
+        exclude: \.rs$
       # others
       - id: debug-statements
       - id: requirements-txt-fixer
@@ -66,7 +70,7 @@ repos:
         #  - id: clang-format
   # toml formatting
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: v1.11.4
+    rev: v1.12.1
     hooks:
       - id: tombi-format
         exclude: (^|/)Cargo\.lock$
@@ -76,12 +80,12 @@ repos:
     hooks:
       - id: mdformat
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         files: ^(\.zshrc|\.bashrc|\.env|.*\.sh)$
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-format
       - id: ruff-check
