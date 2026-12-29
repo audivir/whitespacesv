@@ -1,9 +1,10 @@
 # Changes here will be overwritten by Copier
-_commit: 5d84821
+_commit: 5970fc1
 _src_path: gh:audivir/copier-template
 author_email: pypi@audivir.de
 author_name: Tim Hörmann
 description: WSV (Whitespace Separated Values) parser and serializer
+forge: github
 github_org: audivir
 project_name: whitespacesv
 project_slug: whitespacesv
